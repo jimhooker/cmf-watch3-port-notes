@@ -7,6 +7,18 @@ the seven addresses cmf-watch-sdk #22 added for storage inspection (point 9) and
 (point 6) were worked out on 2026-11-23; the update path and the first install on a real watch
 ([On a real watch](#on-a-real-watch)) on 2026-11-24.
 
+**Status on 2026-12-08: most of this is now upstream.** cmf-watch-sdk has a Watch 3 Pro loader port (#28, by
+rgvxsthi, merged as `e168b47`) built on these tables, and `motor()` on the haptic chip (#39). Its per-model table
+`fw/wp2-core/src/model.rs` is the place to look for current Watch 3 Pro addresses: compared with the tables here on
+`11a0974`, 146 addresses agree and three were corrected there, the heart-rate RAM addresses (`HR_WEAR`, `HR_OWNER`,
+`HR_BPM`; `data/hunt-found.csv` now carries upstream's values). cmf-watch-utils has the repeated-notification filter
+in its own `ota_client` (#37, closing #35), so `scripts/wp3_ota_client.py` is only needed with a checkout older
+than that; with `f54fd00` the emulator rehearsal passes on upstream's client with every notification doubled
+(818 received, 409 dropped, "verify pass"). `cmf_watch.py` (watch-face install) has no such filter yet. What
+upstream's table still lacks and this repository has candidates for: the speaker and microphone functions the
+Watch Pro 2 loader gained in cmf-watch-sdk #33 (`data/audio-candidates.csv`, static analysis only, never called).
+The sections below are the original notes and were not rewritten.
+
 **One modified build has run on a physical watch**: the author's, stock `1.0.1.77`. Everything else is static
 analysis or the emulator. Every claim is one of:
 
@@ -188,6 +200,7 @@ bootloader and installer source, safe mode, the crash path, and what other owner
 | `scripts/wp3_stub_build.sh` | Builds the Watch 3 Pro stub and patches it onto a stock app.bin with cargo, objcopy and python3 only; `lazy` leaves the watch-face guard out |
 | `scripts/emu_launch.py` | How the emu scripts start the emulator; `EMU_APP=app.bin` boots a modified image, `EMU_TRACE_MMIO=1` records device accesses |
 | `scripts/emu_snap.py` | `--attach boot` attaches the debugger from the first instruction, to watch the boot path |
+| `data/audio-candidates.csv` | Watch 3 Pro candidates for the 19 audio track, recorder and stream functions cmf-watch-sdk #33 uses on the Watch Pro 2: 18 from the automatic match, 1 by hand. Static only |
 | `data/boot-recovery.csv` | What the watch does when an update or a patched image goes wrong, with sources: static, SDK source, emulator, real hardware |
 | `scripts/wp3_ota_build.py` | Builds an update package from the official one with only `app.bin` swapped, then checks the result against it |
 | `scripts/wp3_ota_client.py` | cmf-watch-utils' stock update client with the repeated-notification filter (`physical` or `emu`) |
